@@ -20,7 +20,7 @@ interface ParsedDonor {
   phone: string;
   blood_group: string;
   gender: string;
-  status: "pending" | "duplicate" | "added" | "error";
+  status: "pending" | "added" | "error";
 }
 
 const readAsBase64 = (file: File): Promise<string> =>
@@ -318,7 +318,7 @@ const DonorSignupForm = () => {
                 <div
                   key={i}
                   className={`rounded-lg border p-3 text-sm ${
-                    donor.status === "duplicate" || donor.status === "error"
+                    donor.status === "error"
                       ? "border-destructive/30 bg-destructive/5"
                       : donor.status === "added"
                       ? "border-green-500/30 bg-green-500/5"
@@ -327,11 +327,6 @@ const DonorSignupForm = () => {
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <div className="text-xs">
-                      {donor.status === "duplicate" && (
-                        <span className="flex items-center gap-1 text-destructive">
-                          <XCircle className="h-3.5 w-3.5" /> আগে থেকে আছে
-                        </span>
-                      )}
                       {donor.status === "added" && (
                         <span className="flex items-center gap-1 text-green-600">
                           <CheckCircle2 className="h-3.5 w-3.5" /> যোগ হয়েছে

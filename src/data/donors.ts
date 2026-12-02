@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface Donor {
@@ -31,14 +31,23 @@ export const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
  */
 export const useDonors = () => {
   const [authenticated, setAuthenticated] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setAuthenticated(!!data.session));
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) setAuthenticated(!!data.session);
+      if (!data.session) queryClient.removeQueries({ queryKey: ["donors", true], exact: true });
+    });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setAuthenticated(!!session);
+      if (!session) queryClient.removeQueries({ queryKey: ["donors", true], exact: true });
     });
-    return () => subscription.unsubscribe();
-  }, []);
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [queryClient]);
 
   return useQuery({
     queryKey: ["donors", authenticated],

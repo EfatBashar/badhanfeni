@@ -25,7 +25,6 @@ const JoinDonor = () => {
     const result = await flushDonorQueue();
     setPending(result.pending);
     if (result.synced > 0) setMessage(`${result.synced}টি pending registration সফলভাবে জমা হয়েছে।`);
-    if (result.duplicates > 0 && result.synced === 0) setMessage("এই phone number আগে থেকেই donor list-এ আছে।");
   }, []);
 
   useEffect(() => {
@@ -65,7 +64,7 @@ const JoinDonor = () => {
 
     setLoading(true);
     try {
-      const result = await submitDonor(form);
+      await submitDonor(form);
       setForm(emptyForm);
       setMessage("তথ্য জমা হয়েছে। ধন্যবাদ!");
     } catch {

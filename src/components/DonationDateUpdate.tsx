@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { CalendarIcon, Search, Loader2, CheckCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { CalendarIcon, Search, Loader2, CheckCircle, LockKeyhole } from "lucide-react";
 import { format } from "date-fns";
 import { bn } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -8,8 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 
 const DonationDateUpdate = () => {
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [phone, setPhone] = useState("");
   const [donorName, setDonorName] = useState<string | null>(null);
   const [donorId, setDonorId] = useState<string | null>(null);
@@ -17,6 +20,14 @@ const DonationDateUpdate = () => {
   const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setLoggedIn(!!data.session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setLoggedIn(!!session);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleSearch = async () => {
     if (!phone.trim()) return;
@@ -58,6 +69,27 @@ const DonationDateUpdate = () => {
     toast.success("সর্বশেষ রক্তদানের তারিখ আপডেট হয়েছে!");
   };
 
+  if (loggedIn !== true) {
+    return (
+      <section className="px-4 py-10">
+        <div className="mx-auto max-w-md rounded-xl border border-border bg-card p-6 text-center shadow-sm">
+          <LockKeyhole className="mx-auto mb-3 h-7 w-7 text-primary" />
+          <h2 className="text-xl font-bold text-foreground">রক্তদানের তারিখ আপডেট</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            donor তথ্য খুঁজে তারিখ আপডেট করতে লগইন করুন।
+          </p>
+          {loggedIn === null ? (
+            <p className="mt-4 text-sm text-muted-foreground">যাচাই হচ্ছে...</p>
+          ) : (
+            <Button asChild className="mt-4 w-full">
+              <Link to="/login">লগইন / সাইন-আপ</Link>
+            </Button>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="px-4 py-10">
       <div className="mx-auto max-w-md">
@@ -71,7 +103,7 @@ const DonationDateUpdate = () => {
           <div>
             <label className="mb-1.5 block text-sm font-medium text-foreground">ফোন নম্বর</label>
             <div className="flex gap-2">
-              <input
+              <Input
                 type="tel"
                 placeholder="01XXXXXXXXX"
                 value={phone}

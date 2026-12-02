@@ -11,8 +11,6 @@ interface QueuedDonor extends DonorRegistration {
   queuedAt: string;
 }
 
-export type DonorSubmitResult = "success";
-
 const QUEUE_KEY = "badhon-pending-donor-registrations";
 import { normalizeBdPhone } from "./phone";
 const phoneRegex = /^01[3-9][0-9]{8}$/;
@@ -24,17 +22,15 @@ export const validateDonor = (donor: DonorRegistration): string | null => {
   return null;
 };
 
-export const submitDonor = async (donor: DonorRegistration): Promise<DonorSubmitResult> => {
+export const submitDonor = async (donor: DonorRegistration): Promise<void> => {
   const phone = normalizeBdPhone(donor.phone);
-  const { data, error } = await supabase.rpc("register_public_donor", {
+  const { error } = await supabase.rpc("register_public_donor", {
     _name: donor.name.trim(),
     _phone: phone,
     _blood_group: donor.blood_group,
     _gender: donor.gender,
   });
   if (error) throw error;
-  void data;
-  return "success";
 };
 
 export const getQueuedDonors = (): QueuedDonor[] => {
@@ -57,12 +53,11 @@ export const flushDonorQueue = async () => {
   const queue = getQueuedDonors();
   const remaining: QueuedDonor[] = [];
   let synced = 0;
-  let duplicates = 0;
 
   for (const donor of queue) {
     try {
-      const result = await submitDonor(donor);
-      if (result === "success") synced += 1;
+      await submitDonor(donor);
+      synced += 1;
     } catch {
       remaining.push(donor);
     }
@@ -70,5 +65,5 @@ export const flushDonorQueue = async () => {
 
   localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining));
   window.dispatchEvent(new Event("donor-queue-change"));
-  return { synced, duplicates, pending: remaining.length };
+  return { synced, pending: remaining.length };
 };
