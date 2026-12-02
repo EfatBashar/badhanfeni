@@ -24,6 +24,7 @@ export type Database = {
           message: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -57,6 +58,7 @@ export type Database = {
           status: string
           units_needed: number
         }
+        ComputedFields: never
         Insert: {
           blood_group: string
           contact_phone: string
@@ -94,6 +96,7 @@ export type Database = {
           role: string
           session: string | null
         }
+        ComputedFields: never
         Insert: {
           blood_group: string
           created_at?: string
@@ -128,6 +131,7 @@ export type Database = {
           phone: string
           total_donations: number
         }
+        ComputedFields: never
         Insert: {
           blood_group: string
           created_at?: string
@@ -160,6 +164,7 @@ export type Database = {
           name: string | null
           phone: string
         }
+        ComputedFields: never
         Insert: {
           blood_group: string
           created_at?: string
@@ -185,6 +190,7 @@ export type Database = {
           p256dh: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -211,6 +217,7 @@ export type Database = {
           score: number
           total: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -240,6 +247,7 @@ export type Database = {
           name: string | null
           total_donations: number | null
         }
+        ComputedFields: never
         Insert: {
           blood_group?: string | null
           created_at?: string | null
@@ -264,7 +272,7 @@ export type Database = {
       }
     }
     Functions: {
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       register_public_donor: {
         Args: {
           _blood_group: string
